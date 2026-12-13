@@ -25,10 +25,6 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
         let reg = reg.into();
         let initial_rex = if reg.needs_rex() { REXB } else { 0b0000_0000 };
 
-        if let Some(prefix) = prefix {
-            self.write_byte(prefix)?;
-        }
-
         self.op_rm::<Width>(
             (ModRM::new(0b11, rm_bits, reg.writable()), None, None),
             Some(WritableImmediate::W8(imm)),
@@ -36,6 +32,7 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
             op8,
             op,
             initial_rex,
+            prefix,
         )
     }
 
@@ -50,10 +47,6 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
     ) -> io::Result<()> {
         let mem = mem.into();
 
-        if let Some(prefix) = prefix {
-            self.write_byte(prefix)?;
-        }
-
         if let Some(prefix) = mem.address_prefix() {
             self.write_byte(prefix)?;
         }
@@ -67,6 +60,7 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
             op8,
             op,
             mem.rex_byte(),
+            prefix,
         )
     }
 
@@ -81,10 +75,6 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
         let reg = reg.into();
         let initial_rex = if reg.needs_rex() { REXB } else { 0b0000_0000 };
 
-        if let Some(mm) = mm {
-            self.write_byte(mm)?;
-        }
-
         self.op_rm::<Width>(
             (
                 ModRM::new(0b11, rm_bits.unwrap_or(0), reg.writable()),
@@ -96,6 +86,7 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
             op8,
             op,
             initial_rex,
+            mm,
         )
     }
 
@@ -113,10 +104,6 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
             self.write_byte(prefix)?;
         }
 
-        if let Some(mm) = mm {
-            self.write_byte(mm)?;
-        }
-
         let (mod_rm, sib, displacement) = mem.encoded();
 
         self.op_rm::<Width>(
@@ -126,6 +113,7 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
             op8,
             op,
             mem.rex_byte(),
+            mm,
         )
     }
 
@@ -210,6 +198,7 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
         op8: u8,
         op: u8,
         initial_rex: u8,
+        extra_prefix: Option<u8>,
     ) -> io::Result<()> {
         if Width::IS_W16 {
             self.write_byte(0x66)?;
@@ -223,6 +212,10 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
 
         if rex_byte != 0x00 {
             self.write_byte(rex_byte)?;
+        }
+
+        if let Some(extra_prefix) = extra_prefix {
+            self.write_byte(extra_prefix)?;
         }
 
         let opcode: u8 = if Width::IS_W8 { op8 } else { op };
@@ -268,6 +261,7 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
             op8,
             op,
             mem.rex_byte(),
+            None,
         )
     }
 
@@ -295,6 +289,7 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
             op8,
             op,
             initial_rex,
+            None,
         )
     }
 
