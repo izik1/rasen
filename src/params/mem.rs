@@ -295,7 +295,7 @@ impl Mem {
                 let mod_bits =
                     if self.displacement == 0 && base != Register::Zbp && base != Register::R13 {
                         0b00
-                    } else if self.displacement <= 0xff {
+                    } else if i8::try_from(self.displacement).is_ok() {
                         0b01
                     } else {
                         0b10
