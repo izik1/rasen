@@ -1,3 +1,4 @@
+use crate::params::Width16Or64;
 use crate::params::mem::{Displacement, SIB};
 use crate::params::{
     GeneralRegister, Immediate, W8, W16, W64, WWidth, WidthAtLeast16, WidthAtLeast32,
@@ -312,6 +313,45 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
         self.write_byte(opcode)?;
 
         self.write_immediate(imm.as_writable())
+    }
+
+    fn op_opcode_reg<Width: WWidth, DefaultWidth: WWidth>(
+        &mut self,
+        reg: impl GeneralRegister<Width>,
+        base_op: u8,
+    ) -> io::Result<()> {
+        if Width::IS_W16 {
+            self.write_byte(0x66)?;
+        }
+
+        let mut rex = 0;
+
+        let reg = reg.into();
+        if reg.needs_rex() {
+            rex |= REXB;
+        }
+
+        if Width::IS_W64 && !DefaultWidth::IS_W64 {
+            rex |= REXW;
+        }
+
+        if rex != 0 {
+            self.write_byte(rex)?;
+        }
+
+        let opcode = {
+            let added = reg.writable();
+            #[cfg(debug_assertions)]
+            {
+                base_op.checked_add(added).unwrap()
+            }
+            #[cfg(not(debug_assertions))]
+            {
+                base_op + added
+            }
+        };
+
+        self.write_byte(opcode)
     }
 
     fn op_rm_mr<Width: WWidth, R, M>(
@@ -675,6 +715,21 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
         }
 
         Ok(())
+    }
+
+    // these don't play very nice because no 32-bit.
+    pub fn push_reg<Width: Width16Or64, R: GeneralRegister<Width>>(
+        &mut self,
+        reg: R,
+    ) -> io::Result<()> {
+        self.op_opcode_reg::<_, W64>(reg, 0x50)
+    }
+
+    pub fn pop_reg<Width: Width16Or64, R: GeneralRegister<Width>>(
+        &mut self,
+        reg: R,
+    ) -> io::Result<()> {
+        self.op_opcode_reg::<_, W64>(reg, 0x58)
     }
 
     // xor_hi8_imm(Hi8Bit, u8)

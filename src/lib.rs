@@ -167,15 +167,23 @@ where
 }
 
 /// extends MODRM.rm SIB.base
+/// 
+/// rex_b3
 const REXB: u8 = 0b0100_0001;
 
 /// extends SIB.index
+/// 
+/// rex_x3
 const REXX: u8 = 0b0100_0010;
 
 /// extends MODRM.reg
+/// 
+/// rex_r3
 const REXR: u8 = 0b0100_0100;
 
 /// forces 64 bit operand width
+/// 
+/// rex_w
 const REXW: u8 = 0b0100_1000;
 
 #[derive(Copy, Clone)]

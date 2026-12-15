@@ -61,3 +61,7 @@ pub trait WidthAtMost16: WWidth {}
 
 impl WidthAtMost16 for W8 {}
 impl WidthAtMost16 for W16 {}
+
+pub trait Width16Or64: WWidth {}
+impl Width16Or64 for W16 {}
+impl Width16Or64 for W64 {}
