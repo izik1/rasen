@@ -2000,4 +2000,48 @@ impl<'a, T: io::Write + io::Seek> Assembler<'a, T> {
     pub fn verw_mem16<M: Memory<W16>>(&mut self, mem: M) -> io::Result<()> {
         self.op_mem(mem, 0x0, 0x0, Some(0x5), Some(0xf))
     }
+
+    pub fn sal_reg<Width: WidthAtLeast16, R: GeneralRegister<Width>>(
+        &mut self,
+        reg: R,
+    ) -> io::Result<()> {
+        self.op_reg(reg, 0xd1, 0xd1, Some(0x4), None)
+    }
+
+    pub fn sal_mem<Width: WidthAtLeast16, M: Memory<Width>>(&mut self, mem: M) -> io::Result<()> {
+        self.op_mem(mem, 0xd1, 0xd1, Some(0x4), None)
+    }
+
+    pub fn sar_reg<Width: WidthAtLeast16, R: GeneralRegister<Width>>(
+        &mut self,
+        reg: R,
+    ) -> io::Result<()> {
+        self.op_reg(reg, 0xd1, 0xd1, Some(0x7), None)
+    }
+
+    pub fn sar_mem<Width: WidthAtLeast16, M: Memory<Width>>(&mut self, mem: M) -> io::Result<()> {
+        self.op_mem(mem, 0xd1, 0xd1, Some(0x7), None)
+    }
+
+    pub fn shl_reg<Width: WidthAtLeast16, R: GeneralRegister<Width>>(
+        &mut self,
+        reg: R,
+    ) -> io::Result<()> {
+        self.op_reg(reg, 0xd1, 0xd1, Some(0x4), None)
+    }
+
+    pub fn shl_mem<Width: WidthAtLeast16, M: Memory<Width>>(&mut self, mem: M) -> io::Result<()> {
+        self.op_mem(mem, 0xd1, 0xd1, Some(0x4), None)
+    }
+
+    pub fn shr_reg<Width: WidthAtLeast16, R: GeneralRegister<Width>>(
+        &mut self,
+        reg: R,
+    ) -> io::Result<()> {
+        self.op_reg(reg, 0xd1, 0xd1, Some(0x5), None)
+    }
+
+    pub fn shr_mem<Width: WidthAtLeast16, M: Memory<Width>>(&mut self, mem: M) -> io::Result<()> {
+        self.op_mem(mem, 0xd1, 0xd1, Some(0x5), None)
+    }
 }
